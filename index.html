@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:,">
+<title>每日学习站</title>
+<style>
+  :root {
+    --bg: #f7f8fa;
+    --card: #ffffff;
+    --text: #1f2329;
+    --text-2: #646a73;
+    --text-3: #8f959e;
+    --border: #e5e6eb;
+    --accent: #4f5ef7;
+    --accent-soft: #eef0ff;
+    --c-ai-news: #4f5ef7;
+    --c-up-manage: #0e9f6e;
+    --c-ai-hot: #e0602d;
+    --c-douyin: #d9306a;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    line-height: 1.7;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px 60px; }
+
+  /* 顶栏 */
+  header {
+    padding: 28px 0 4px;
+  }
+  header h1 { font-size: 26px; letter-spacing: 1px; }
+  header .sub { color: var(--text-3); font-size: 13px; margin-top: 4px; }
+
+  /* 类别 Tab */
+  .tabs {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    margin: 18px 0 10px;
+  }
+  .tab {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text-2);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 13.5px;
+    cursor: pointer;
+    transition: all .15s;
+    user-select: none;
+  }
+  .tab:hover { border-color: var(--accent); color: var(--accent); }
+  .tab.active {
+    background: var(--accent); border-color: var(--accent);
+    color: #fff; font-weight: 600;
+  }
+  .tab .n { opacity: .7; font-size: 12px; margin-left: 4px; }
+
+  /* 搜索 */
+  .search { margin: 4px 0 14px; }
+  .search input {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 14px;
+    background: var(--card);
+    color: var(--text);
+    outline: none;
+  }
+  .search input:focus { border-color: var(--accent); }
+
+  /* 日期分组 */
+  .date-group { margin-top: 22px; }
+  .date-title {
+    font-size: 13px; color: var(--text-3);
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 10px;
+  }
+  .date-title::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+  /* 文章卡片 */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: box-shadow .15s, transform .15s;
+  }
+  .card:hover { box-shadow: 0 4px 14px rgba(31,35,41,.08); transform: translateY(-1px); }
+  .card .chip {
+    display: inline-block;
+    font-size: 11.5px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+  .card h3 { font-size: 15.5px; font-weight: 600; line-height: 1.5; }
+  .card .preview {
+    color: var(--text-2); font-size: 13px;
+    margin-top: 4px;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* 阅读页 */
+  #reader { display: none; }
+  .back {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: var(--accent); font-size: 14px;
+    margin: 20px 0 4px; cursor: pointer;
+    background: none; border: none;
+    font-family: inherit;
+  }
+  .back:hover { text-decoration: underline; }
+  .reader-head { padding: 8px 0 16px; border-bottom: 1px solid var(--border); }
+  .reader-head .meta { font-size: 12.5px; color: var(--text-3); margin-bottom: 8px; }
+  .reader-head .meta .chip { font-size: 11.5px; padding: 1px 8px; border-radius: 999px; color: #fff; margin-right: 8px; }
+  .reader-head h2 { font-size: 22px; line-height: 1.45; }
+
+  /* markdown 正文 */
+  .article-body {
+    padding: 20px 2px;
+    font-size: 15.5px;
+    color: var(--text);
+    word-break: break-word;
+  }
+  .article-body h1, .article-body h2, .article-body h3, .article-body h4 {
+    margin: 1.4em 0 .6em;
+    line-height: 1.45;
+  }
+  .article-body h1 { font-size: 20px; }
+  .article-body h2 { font-size: 18px; }
+  .article-body h3 { font-size: 16px; }
+  .article-body p, .article-body li { line-height: 1.85; }
+  .article-body p { margin: .7em 0; }
+  .article-body ul, .article-body ol { padding-left: 1.6em; margin: .7em 0; }
+  .article-body blockquote {
+    border-left: 3px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 8px 14px;
+    border-radius: 0 8px 8px 0;
+    margin: .9em 0;
+    color: var(--text-2);
+  }
+  .article-body code {
+    background: #eceef1;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: .88em;
+    font-family: Consolas, Monaco, monospace;
+  }
+  .article-body pre {
+    background: #f1f2f4;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    overflow-x: auto;
+    margin: 1em 0;
+  }
+  .article-body pre code { background: none; padding: 0; }
+  .article-body table { border-collapse: collapse; width: 100%; margin: 1em 0; font-size: 14px; }
+  .article-body th, .article-body td { border: 1px solid var(--border); padding: 7px 10px; text-align: left; }
+  .article-body th { background: #f1f2f4; }
+  .article-body a { color: var(--accent); }
+  .article-body img { max-width: 100%; border-radius: 8px; }
+  .article-body hr { border: none; border-top: 1px solid var(--border); margin: 1.6em 0; }
+
+  .empty { text-align: center; color: var(--text-3); padding: 60px 0; font-size: 14px; }
+  #loading { text-align: center; color: var(--text-3); padding: 80px 0; font-size: 14px; }
+
+  @media (max-width: 520px) {
+    header h1 { font-size: 22px; }
+    .reader-head h2 { font-size: 19px; }
+    .article-body { font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="listView">
+    <header>
+      <h1>📖 每日学习站</h1>
+      <div class="sub">AI 新闻 · 向上管理 · AI 热点 · 抖音收藏 · 求职岗位 —— 每天打开，直接学习</div>
+    </header>
+    <div class="tabs" id="tabs"></div>
+    <div class="search"><input id="kw" type="search" placeholder="搜索文章标题或内容…"></div>
+    <div id="list"></div>
+    <div id="loading">正在加载文章…</div>
+  </div>
+
+  <div id="reader">
+    <button class="back" onclick="closeReader()">← 返回列表</button>
+    <div class="reader-head">
+      <div class="meta"><span class="chip" id="rChip"></span><span id="rDate"></span></div>
+      <h2 id="rTitle"></h2>
+    </div>
+    <div class="article-body" id="rBody"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script>
+const CAT_COLORS = {
+  "AI 新闻": "#4f5ef7",
+  "向上管理": "#0e9f6e",
+  "AI 热点日报": "#e0602d",
+  "抖音收藏": "#d9306a",
+  "求职岗位": "#7c3aed",
+};
+let articles = [];
+let curCat = "all";
+let curArticle = null;
+let listScrollY = 0;
+
+function esc(s) {
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+function previewOf(md) {
+  const text = md.replace(/```[\s\S]*?```/g, " ")
+                 .replace(/[#>*`\-\|!\[\]\(\)]/g, " ")
+                 .replace(/\s+/g, " ").trim();
+  return text.slice(0, 80);
+}
+
+function renderTabs() {
+  const counts = {};
+  articles.forEach(a => counts[a.categoryLabel] = (counts[a.categoryLabel]||0)+1);
+  const cats = [];
+  articles.forEach(a => { if (!cats.includes(a.categoryLabel)) cats.push(a.categoryLabel); });
+  let html = `<div class="tab ${curCat==="all"?"active":""}" data-cat="all">全部 <span class="n">${articles.length}</span></div>`;
+  cats.forEach(c => {
+    html += `<div class="tab ${curCat===c?"active":""}" data-cat="${esc(c)}">${esc(c)} <span class="n">${counts[c]||0}</span></div>`;
+  });
+  document.getElementById("tabs").innerHTML = html;
+  document.querySelectorAll(".tab").forEach(t => {
+    t.onclick = () => { curCat = t.dataset.cat; renderTabs(); renderList(); };
+  });
+}
+
+function filtered() {
+  const kw = document.getElementById("kw").value.trim().toLowerCase();
+  return articles.filter(a => {
+    if (curCat !== "all" && a.categoryLabel !== curCat) return false;
+    if (kw && !(a.title.toLowerCase().includes(kw) || a.content.toLowerCase().includes(kw))) return false;
+    return true;
+  });
+}
+
+// 从同目录 data/articles.json 加载文章（由 build_data.py 构建生成，纯静态、无需登录）
+async function loadArticles() {
+  const res = await fetch("data/articles.json", { cache: "no-cache" });
+  if (!res.ok) throw new Error(`数据请求失败（HTTP ${res.status}）`);
+  const data = await res.json();
+  if (!Array.isArray(data)) return [];
+  return data.map(row => ({
+    id: row.id,
+    category: row.category,
+    categoryLabel: row.categoryLabel,
+    date: row.date,
+    title: row.title,
+    fileName: row.fileName,
+    content: row.content,
+  }));
+}
+
+function renderList() {
+  const list = filtered();
+  const el = document.getElementById("list");
+  if (!list.length) {
+    el.innerHTML = `<div class="empty">没有匹配的文章</div>`;
+    return;
+  }
+  // 按日期分组（无日期的归入“更早”）
+  const groups = {};
+  list.forEach(a => {
+    const d = a.date || "更早";
+    (groups[d] = groups[d] || []).push(a);
+  });
+  const dates = Object.keys(groups).sort((x,y) => {
+    if (x === "更早") return 1;
+    if (y === "更早") return -1;
+    return y.localeCompare(x);
+  });
+  let html = "";
+  dates.forEach(d => {
+    const label = d === "更早" ? "更早" : `${d}（${groups[d].length} 篇）`;
+    html += `<div class="date-group"><div class="date-title">${label}</div>`;
+    groups[d].forEach(a => {
+      const color = CAT_COLORS[a.categoryLabel] || "#4f5ef7";
+      html += `<div class="card" data-id="${esc(a.id)}">
+        <span class="chip" style="background:${color}">${esc(a.categoryLabel)}</span>
+        <h3>${esc(a.title)}</h3>
+        <div class="preview">${esc(previewOf(a.content))}</div>
+      </div>`;
+    });
+    html += `</div>`;
+  });
+  el.innerHTML = html;
+  el.querySelectorAll(".card").forEach(c => {
+    c.onclick = () => openReader(c.dataset.id);
+  });
+}
+
+function openReader(id) {
+  const a = articles.find(x => x.id === id);
+  if (!a) return;
+  curArticle = a;
+  listScrollY = window.scrollY;
+  const color = CAT_COLORS[a.categoryLabel] || "#4f5ef7";
+  document.getElementById("rChip").textContent = a.categoryLabel;
+  document.getElementById("rChip").style.background = color;
+  document.getElementById("rDate").textContent = a.date || "";
+  document.getElementById("rTitle").textContent = a.title;
+  document.getElementById("rBody").innerHTML = marked.parse(a.content);
+  document.getElementById("listView").style.display = "none";
+  document.getElementById("reader").style.display = "block";
+  window.scrollTo(0, 0);
+  // 记录最近阅读
+  try {
+    const last = JSON.parse(localStorage.getItem("lastRead") || "{}");
+    last[a.id] = Date.now();
+    localStorage.setItem("lastRead", JSON.stringify(last));
+  } catch(e) {}
+}
+
+function closeReader() {
+  document.getElementById("reader").style.display = "none";
+  document.getElementById("listView").style.display = "block";
+  window.scrollTo(0, listScrollY);
+}
+
+let searchTimer = null;
+document.getElementById("kw").addEventListener("input", () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(renderList, 200);
+});
+
+loadArticles()
+  .then(data => {
+    articles = data;
+    document.getElementById("loading").style.display = "none";
+    if (!articles.length) {
+      document.getElementById("list").innerHTML = `<div class="empty">文章库还是空的，等待每日日报入库。</div>`;
+      return;
+    }
+    renderTabs();
+    renderList();
+  })
+  .catch(err => {
+    const msg = (err && err.message) ? String(err.message) : "未知错误";
+    document.getElementById("loading").textContent = `文章数据加载失败：${msg}。请稍后刷新重试。`;
+  });
+</script>
+</body>
+</html>
